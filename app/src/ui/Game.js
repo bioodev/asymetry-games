@@ -7,7 +7,7 @@ import { buildKomikanGraph } from '../engine/graph.js'
 import { createInitialState, applyMove, checkWinner } from '../engine/komikan.js'
 import { getValidMoves, getValidCaptures } from '../engine/moves.js'
 import { computeAiMove, computeAiPumaMove } from '../engine/ai.js'
-import { createRoom, joinRoom, publishMove, clearUrlParams } from '../sync/room.js'
+import { createRoom, joinRoom, publishMove, clearUrlParams, getPeerId, seatKey, claimSeat } from '../sync/room.js'
 import { theme, factionColor } from '../theme.js'
 import { RoomShare } from './RoomShare.js'
 import confetti from 'canvas-confetti'
@@ -22,6 +22,10 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
   const [showHelp,  setShowHelp]    = useState(false)
   const [showShare, setShowShare]   = useState(false)
   const [status,    setStatus]      = useState('Iniciando...')
+  const [seatRejected, setSeatRejected] = useState(false)
+  const seatClaimedRef = useRef(false)
+  const peerIdRef = useRef(null)
+  if (peerIdRef.current === null) peerIdRef.current = getPeerId()
   const [chainState, setChainState] = useState(null)  // tablero provisorio durante una cadena de capturas sin confirmar
   const stateRef    = useRef(null)
   const syncRef     = useRef(null)
@@ -61,6 +65,10 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
       // empiece a correr mientras el rival todavía está conectando.
       turnStartedAt: isAiMode ? Date.now() : null,
       hostRole: roomConfig.hostRole ?? 'predator',
+      // El host reclama su propio asiento al crear la sala (ver claimSeat en
+      // sync/room.js): así el "seat lock" cubre ambos roles, no solo al
+      // invitado.
+      ...(isAiMode ? {} : { [seatKey(roomConfig.hostRole ?? 'predator')]: peerIdRef.current }),
     }
     let sync = null
     let unobserve = null
@@ -81,6 +89,8 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
         hostRole:      ydoc.get('hostRole')      ?? null,
         readyPredator: ydoc.get('readyPredator') ?? false,
         readyPrey:     ydoc.get('readyPrey')     ?? false,
+        predatorPeerId: ydoc.get('predatorPeerId') ?? null,
+        preyPeerId:     ydoc.get('preyPeerId')     ?? null,
       }
     }
 
@@ -108,6 +118,18 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
           stateRef.current = gs
           setGameState(gs)
           setStatus('')
+
+          // El invitado reclama el asiento del rol que no es el del host
+          // apenas conoce ese hostRole (una sola vez): si ya está tomado por
+          // otro peerId, esta pestaña queda como espectador rechazado en vez
+          // de heredar el rol y poder jugar movimientos ajenos.
+          if (roomConfig.mode === 'join' && !seatClaimedRef.current && gs.hostRole) {
+            seatClaimedRef.current = true
+            const joinRole = gs.hostRole === 'predator' ? 'prey' : 'predator'
+            if (!claimSeat(s.gameState, joinRole, peerIdRef.current)) {
+              setSeatRejected(true)
+            }
+          }
         }
         s.gameState.observe(obs)
         unobserve = () => s.gameState.unobserve(obs)
@@ -173,7 +195,7 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
 
   function markReady() {
     const s = syncRef.current
-    if (!s?.gameState || !myRole) return
+    if (!s?.gameState || !myRole || seatRejected) return
     const key = myRole === 'predator' ? 'readyPredator' : 'readyPrey'
     s.gameState.doc.transact(() => { s.gameState.set(key, true) })
   }
@@ -188,6 +210,7 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
   }, [gameState?.turn, gameState?.currentPlayer])
 
   function isLocalTurn(gs) {
+    if (seatRejected) return false  // espectador: alguien más ya ocupa este rol
     if (!gs || !gs.turnStartedAt) return false  // partida no arrancó (sala de espera)
     return gs.currentPlayer === myRole
   }
@@ -423,8 +446,23 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
   const rivalReadyKey = myRole === 'predator' ? 'readyPrey' : 'readyPredator'
   const amIReady = !!gs?.[myReadyKey]
   const isRivalReady = !!gs?.[rivalReadyKey]
-  const showWaitingRoom = !isAiMode && !!gs && !!myRole && !gs.turnStartedAt && !gs.winner
+  const showWaitingRoom = !isAiMode && !!gs && !!myRole && !gs.turnStartedAt && !gs.winner && !seatRejected
   const isConnected = isRivalReady
+
+  if (seatRejected) {
+    return html`
+      <div class="flex flex-col items-center justify-center h-[100dvh] w-[100dvw] gap-4 p-8 text-center" style="background:${theme.canvas}">
+        <i class="ph-bold ph-users-three text-4xl" style="color:${theme.slate}"></i>
+        <div class="text-xl font-semibold" style="color:${theme.ink}">Sala llena</div>
+        <p class="text-sm max-w-xs" style="color:${theme.slate}">Ya hay dos jugadores en esta sala. No puedes jugar movimientos aquí.</p>
+        <button
+          class="flex items-center justify-center gap-2 font-semibold py-3 px-6 rounded-full transition-colors"
+          style="background:${theme.surfaceSoft};color:${theme.ink};border:1px solid ${theme.hairline}"
+          onClick=${() => { clearUrlParams(); window.location.reload() }}
+        ><i class="ph-bold ph-house"></i>Volver al menú</button>
+      </div>
+    `
+  }
 
   return html`
     <div class="flex flex-col items-center w-[100dvw] min-h-[100dvh] overflow-auto py-4 gap-3" style="background:${theme.canvas}">

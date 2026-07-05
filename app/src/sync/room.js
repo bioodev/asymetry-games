@@ -109,6 +109,41 @@ export function clearUrlParams() {
   window.history.replaceState({}, '', url)
 }
 
+// Identifica a este tab/pestaña frente al resto de peers de la sala, para el
+// "seat lock" de abajo. sessionStorage (no localStorage): cada pestaña nueva
+// es un peer distinto, pero un refresh de la misma pestaña conserva su lugar.
+const PEER_ID_KEY = 'komikan-peer-id'
+
+export function getPeerId() {
+  let id = sessionStorage.getItem(PEER_ID_KEY)
+  if (!id) {
+    id = crypto.randomUUID()
+    sessionStorage.setItem(PEER_ID_KEY, id)
+  }
+  return id
+}
+
+export function seatKey(role) {
+  return role === 'predator' ? 'predatorPeerId' : 'preyPeerId'
+}
+
+// Sin servidor que arbitre, cualquiera con el código de sala puede conectarse
+// al mismo canal P2P: sin esto, un tercero heredaría igual el rol "no-host" y
+// podría escribir movimientos como si fuera el segundo jugador. Reclama el
+// asiento del rol dentro de una sola transacción Yjs: si ya está tomado por
+// otro peerId, no lo pisa y devuelve false (mismo peerId reclamando de nuevo,
+// ej. tras un refresh, sí es válido).
+export function claimSeat(gameState, role, peerId) {
+  const key = seatKey(role)
+  let claimed = true
+  gameState.doc.transact(() => {
+    const current = gameState.get(key)
+    if (current && current !== peerId) { claimed = false; return }
+    gameState.set(key, peerId)
+  })
+  return claimed
+}
+
 // Transporte-agnóstico: publicar un movimiento es siempre escribir en el
 // Y.Map compartido, sin importar cómo viajen los updates por debajo.
 export function publishMove(gameState, nextState) {
