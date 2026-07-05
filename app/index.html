@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <title>Asymmetry Games — Komikan</title>
+  <link rel="manifest" href="/manifest.json" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Phosphor Icons (web font, sin build): clases "ph-bold ph-<icono>" -->
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+
+  <!-- Fondo/tipografía fijados en CSS plano (no como clase UnoCSS): el runtime de
+       UnoCSS recién aplica clases después de parsear el DOM, así que si el fondo
+       oscuro dependiera de una clase se vería un flash blanco→negro en la carga. -->
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100dvw; height: 100dvh; overflow: hidden;
+      background: #0a0a0b; color: #f4f4f3;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+    }
+    #app { width: 100%; height: 100%; }
+
+    /* Patrón oficial de @unocss/runtime para evitar FOUC: oculta cualquier
+       elemento marcado hasta que el runtime terminó de aplicar sus clases.
+       https://unocss.dev/integrations/runtime */
+    [un-cloak] { display: none !important; }
+
+    #boot-spinner {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: #0a0a0b; z-index: 999;
+    }
+    #boot-spinner div {
+      width: 32px; height: 32px; border-radius: 9999px;
+      border: 3px solid #2b2b2e; border-top-color: #ff6b4a;
+      animation: boot-spin 0.7s linear infinite;
+    }
+    @keyframes boot-spin { to { transform: rotate(360deg); } }
+  </style>
+
+  <!-- UnoCSS CDN (versión pinneada + SRI) -->
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/@unocss/runtime@66.7.4/uno.global.js"
+    integrity="sha384-jibH6ncYyUmMxSYe3gIjUnzmwxR2VBuJ7KI2Wyb9gjlQTaCBxPnH3rmKfATuVur7"
+    crossorigin="anonymous"
+  ></script>
+
+  <!-- Import map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "preact": "https://esm.sh/preact@10",
+      "preact/hooks": "https://esm.sh/preact@10/hooks",
+      "preact/jsx-runtime": "https://esm.sh/preact@10/jsx-runtime",
+      "htm/preact": "https://esm.sh/htm@3/preact",
+      "yjs": "https://esm.sh/yjs@13",
+      "y-webrtc": "https://esm.sh/y-webrtc@10",
+      "qrcode-generator": "https://esm.sh/qrcode-generator@1.4.4",
+      "canvas-confetti": "https://esm.sh/canvas-confetti@1.9.3",
+      "trystero/torrent": "https://esm.sh/trystero@0.21/torrent",
+      "trystero/nostr": "https://esm.sh/trystero@0.21/nostr",
+      "trystero/mqtt": "https://esm.sh/trystero@0.21/mqtt"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- "Warm-up" de clases: fuerza a UnoCSS a generar de entrada el CSS de todas
+       las clases usadas en la app, para que ninguna aparezca sin estilo la
+       primera vez que Preact la monta (ej. al pasar de Lobby a "Crear sala").
+       Ojo: NO usar un-cloak acá — el runtime de UnoCSS saca ese atributo solo
+       (es su forma de "revelar" contenido), así que este div quedaría visible
+       apenas se procesan sus clases. Se oculta para siempre con un inline
+       style !important que el runtime nunca toca.
+       Actualizar si se agregan clases nuevas en app/src/ui o app/src/renderer. -->
+  <div
+    aria-hidden="true"
+    style="display:none !important"
+    class="flex flex-col items-center justify-center justify-between flex-wrap flex-1 h-[100dvh] w-[100dvw] h-full w-full w-32 h-1 gap-1 gap-2 gap-3 gap-4 gap-8 p-6 p-8 px-2 px-3 px-4 px-6 px-8 py-2 py-3 py-4 mb-0.5 mb-2 mb-3 mb-4 mb-6 mt-2 mx-4 rounded-full rounded-lg rounded-xl rounded-2xl text-xs text-sm text-base text-lg text-2xl text-4xl text-5xl text-center font-medium font-semibold font-bold tracking-tight tracking-[4px] uppercase focus:outline-none transition-colors transition-all overflow-hidden overflow-auto fixed inset-0 z-50 bg-black/80 max-w-xs max-w-sm min-w-[40px] min-w-[55px] min-w-[70px] min-w-[80px]"
+  ></div>
+
+  <div id="boot-spinner"><div></div></div>
+  <div id="app" un-cloak></div>
+  <script type="module" src="/src/main.js"></script>
+  <!-- Red de seguridad: si el módulo principal falla en cargar (ej. red caída
+       hacia esm.sh), no dejar la app tapada/oculta para siempre. -->
+  <script>
+    setTimeout(() => {
+      document.getElementById('boot-spinner')?.remove()
+      document.getElementById('app')?.removeAttribute('un-cloak')
+    }, 6000)
+  </script>
+</body>
+</html>
