@@ -1,27 +1,23 @@
 // app/src/ui/Lobby.js
 import { html } from 'htm/preact'
 import { useState, useEffect } from 'preact/hooks'
-import { generateRoomId, getRoomIdFromUrl, getRoomUrl, getModeFromUrl, setRoomUrlParam, setAiModeUrlParam, clearUrlParams, parseRoomCode } from '../sync/room.js'
+import { generateRoomId, getRoomIdFromUrl, getModeFromUrl, setRoomUrlParam, setAiModeUrlParam, clearUrlParams } from '../sync/room.js'
 import { DEFAULT_TRANSPORT, TRYSTERO_STRATEGY, TRYSTERO_STRATEGIES } from '../sync/config.js'
 import { theme } from '../theme.js'
-import { RoomQr } from './RoomQr.js'
-
-const SHARE_TEXT = '¡Jugá Komikan conmigo, el juego mapuche de Puma vs Perros!'
 
 const TURN_DURATIONS = [15, 30, 60, 90]
 
 const STRATEGY_LABELS = { nostr: 'Nostr', torrent: 'BitTorrent', mqtt: 'MQTT' }
 
 export function Lobby({ onStart }) {
-  const [mode, setMode] = useState(null)         // 'create' | 'join' | 'ai'
-  const [roomId, setRoomId] = useState('')
+  const [mode, setMode] = useState(null)         // 'join' | 'ai'
   const [inputCode, setInputCode] = useState('')
-  const [copied, setCopied] = useState(false)
   const [turnDuration, setTurnDuration] = useState(30)
   const [hostRole, setHostRole] = useState('predator')
   const [transport, setTransport] = useState(DEFAULT_TRANSPORT)
   const [strategy, setStrategy] = useState(TRYSTERO_STRATEGY)
   const [showAdvanced, setShowAdvanced] = useState(false)
+  const [showCreateModal, setShowCreateModal] = useState(false)
 
   // Auto-join si hay ?room= en la URL. El modo IA siempre pasa por la
   // selección de rol, así que ?mode=ai solo preselecciona la pantalla.
@@ -89,10 +85,10 @@ export function Lobby({ onStart }) {
     return html`
       <div class="flex flex-col items-center gap-2 w-full">
         <button
-          class="text-xs underline"
-          style="color:${theme.slate}"
+          class="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors"
+          style="background:${showAdvanced ? theme.surfaceSoft : 'transparent'};color:${theme.slate};border:1px solid ${theme.hairline}"
           onClick=${() => setShowAdvanced(v => !v)}
-        >Opciones avanzadas ${showAdvanced ? '▴' : '▾'}</button>
+        ><i class="ph-bold ph-sliders-horizontal"></i>Opciones avanzadas<i class="ph-bold ${showAdvanced ? 'ph-caret-up' : 'ph-caret-down'}"></i></button>
         ${showAdvanced && html`
           <div class="flex flex-col items-center gap-2 w-full">
             <div class="flex gap-2 w-full">
@@ -127,40 +123,48 @@ export function Lobby({ onStart }) {
     `
   }
 
+  // Rol/duración/transporte ya están elegidos en la pantalla inicial (no hay
+  // paso intermedio): crear sala conecta al toque, para que el código/QR que
+  // se comparta ya esté anunciado en la red y el rival no tenga que esperar
+  // a que el host confirme un paso extra.
   function handleCreate() {
     const id = generateRoomId(transport, strategy)
-    setRoomId(id)
-    setMode('create')
     setRoomUrlParam(id)
+    onStart({ mode: 'create', roomId: id, turnDuration, hostRole })
   }
 
-  function copyUrl() {
-    navigator.clipboard.writeText(getRoomUrl(roomId))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  function shareWhatsApp() {
-    const text = encodeURIComponent(`${SHARE_TEXT} ${getRoomUrl(roomId)}`)
-    window.open(`https://wa.me/?text=${text}`, '_blank')
-  }
-
-  function shareTelegram() {
-    const url = encodeURIComponent(getRoomUrl(roomId))
-    const text = encodeURIComponent(SHARE_TEXT)
-    window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank')
-  }
-
-  // Instagram (y cualquier otra app) no tiene una URL de "compartir" pública;
-  // se resuelve con el share sheet nativo del dispositivo, que sí las lista.
-  // Si el navegador no lo soporta (típicamente desktop), se cae a copiar el link.
-  async function shareOther() {
-    const url = getRoomUrl(roomId)
-    if (navigator.share) {
-      try { await navigator.share({ title: 'Komikan', text: SHARE_TEXT, url }) } catch {}
-    } else {
-      copyUrl()
-    }
+  function CreateModal() {
+    return html`
+      <div
+        class="fixed inset-0 flex items-center justify-center p-6 z-10"
+        style="background:rgba(0,0,0,0.5)"
+        onClick=${() => setShowCreateModal(false)}
+      >
+        <div
+          class="flex flex-col items-center gap-4 w-full max-w-xs rounded-xl p-6"
+          style="background:${theme.surface};border:1px solid ${theme.hairline}"
+          onClick=${e => e.stopPropagation()}
+        >
+          <div class="flex items-center justify-between w-full">
+            <p class="text-xs" style="color:${theme.slate}">Antes de crear sala:</p>
+            <button
+              class="flex items-center justify-center rounded-full"
+              style="width:28px;height:28px;background:transparent;color:${theme.steel}"
+              onClick=${() => setShowCreateModal(false)}
+              aria-label="Cerrar"
+            ><i class="ph-bold ph-x"></i></button>
+          </div>
+          <${RolePicker} />
+          <${TurnDurationPicker} />
+          <${TransportPicker} />
+          <button
+            class="w-full flex items-center justify-center gap-2 font-semibold py-3 px-6 rounded-full transition-colors"
+            style="background:${theme.predator};color:${theme.canvas}"
+            onClick=${handleCreate}
+          ><i class="ph-bold ph-plus-circle text-lg"></i>Crear sala</button>
+        </div>
+      </div>
+    `
   }
 
   function handleJoin() {
@@ -196,11 +200,10 @@ export function Lobby({ onStart }) {
 
       ${!mode && html`
         <div class="flex flex-col gap-4 w-full max-w-xs">
-          <${TransportPicker} />
           <button
-            class="flex items-center justify-center gap-2 font-semibold py-3 px-6 rounded-full transition-colors"
+            class="w-full flex items-center justify-center gap-2 font-semibold py-3 px-6 rounded-full transition-colors"
             style="background:${theme.predator};color:${theme.canvas}"
-            onClick=${handleCreate}
+            onClick=${() => setShowCreateModal(true)}
           ><i class="ph-bold ph-plus-circle text-lg"></i>Crear sala</button>
           <button
             class="flex items-center justify-center gap-2 font-semibold py-3 px-6 rounded-full transition-colors"
@@ -232,69 +235,18 @@ export function Lobby({ onStart }) {
         </div>
       `}
 
-      ${mode === 'create' && html`
-        <div class="flex flex-col items-center gap-4 w-full max-w-sm rounded-xl p-8" style="background:${theme.surface};border:1px solid ${theme.hairline}">
-          <p class="text-sm" style="color:${theme.slate}">Comparte este código con tu rival:</p>
-          <div class="text-3xl font-bold tracking-[2px] break-all text-center" style="color:${theme.predator}">${roomId}</div>
-          <p class="text-xs" style="color:${theme.slate}">
-            ${roomId && (parseRoomCode(roomId).transport === 'trystero'
-              ? `Trystero · ${STRATEGY_LABELS[parseRoomCode(roomId).strategy]}`
-              : 'WebRTC')}
-          </p>
-
-          <${RoomQr} value=${getRoomUrl(roomId)} size=${152} />
-
-          <div class="flex gap-2 w-full">
-            <button
-              class="flex-1 flex items-center justify-center gap-2 text-sm py-2 px-4 rounded-full transition-colors"
-              style="background:${theme.surfaceSoft};color:${theme.ink};border:1px solid ${theme.hairline}"
-              onClick=${copyUrl}
-            ><i class="ph-bold ${copied ? 'ph-check' : 'ph-copy'} text-base"></i>${copied ? 'Copiado' : 'Copiar enlace'}</button>
-          </div>
-
-          <div class="flex gap-3">
-            <button
-              class="flex items-center justify-center rounded-full"
-              style="width:44px;height:44px;background:#25D366;color:#0a0a0b"
-              onClick=${shareWhatsApp}
-              aria-label="Compartir por WhatsApp"
-            ><i class="ph-bold ph-whatsapp-logo text-xl"></i></button>
-            <button
-              class="flex items-center justify-center rounded-full"
-              style="width:44px;height:44px;background:#26A5E4;color:#0a0a0b"
-              onClick=${shareTelegram}
-              aria-label="Compartir por Telegram"
-            ><i class="ph-bold ph-telegram-logo text-xl"></i></button>
-            <button
-              class="flex items-center justify-center rounded-full"
-              style="width:44px;height:44px;background:${theme.surfaceSoft};color:${theme.ink};border:1px solid ${theme.hairline}"
-              onClick=${shareOther}
-              aria-label="Compartir por Instagram u otra app"
-            ><i class="ph-bold ph-share-network text-xl"></i></button>
-          </div>
-
-          <${RolePicker} />
-          <${TurnDurationPicker} />
-          <button
-            class="mt-2 w-full flex items-center justify-center gap-2 font-semibold py-3 px-8 rounded-full transition-colors"
-            style="background:${theme.predator};color:${theme.canvas}"
-            onClick=${() => onStart({ mode: 'create', roomId, turnDuration, hostRole })}
-          >Esperar rival<i class="ph-bold ph-arrow-right text-lg"></i></button>
-        </div>
-      `}
-
       ${mode === 'join' && html`
         <div class="flex flex-col items-center gap-4 w-full max-w-xs">
           <p class="text-xs text-center" style="color:${theme.slate}">Jugarás con el rol que el anfitrión no eligió</p>
           <input
-            class="text-center text-2xl font-bold tracking-[4px] py-3 px-4 rounded-lg w-full uppercase focus:outline-none"
+            class="text-center text-xl font-bold tracking-[1px] py-3 px-4 rounded-lg w-full uppercase focus:outline-none"
             style="background:${theme.surfaceSoft};color:${theme.ink};border:1px solid ${theme.hairline}"
             placeholder="CÓDIGO"
             value=${inputCode}
             onInput=${e => setInputCode(e.target.value)}
             onFocus=${e => e.target.style.borderColor = theme.prey}
             onBlur=${e => e.target.style.borderColor = theme.hairline}
-            maxLength="6"
+            maxLength="20"
           />
           <button
             class="w-full flex items-center justify-center gap-2 font-semibold py-3 px-6 rounded-full transition-colors"
@@ -303,6 +255,8 @@ export function Lobby({ onStart }) {
           >Unirse<i class="ph-bold ph-arrow-right text-lg"></i></button>
         </div>
       `}
+
+      ${showCreateModal && html`<${CreateModal} />`}
     </div>
   `
 }

@@ -9,6 +9,7 @@ import { getValidMoves, getValidCaptures } from '../engine/moves.js'
 import { computeAiMove, computeAiPumaMove } from '../engine/ai.js'
 import { createRoom, joinRoom, publishMove, clearUrlParams } from '../sync/room.js'
 import { theme, factionColor } from '../theme.js'
+import { RoomShare } from './RoomShare.js'
 import confetti from 'canvas-confetti'
 
 const graph = buildKomikanGraph()
@@ -19,6 +20,7 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
   const [targets,   setTargets]     = useState([])
   const [cursor,    setCursor]      = useState(null)
   const [showHelp,  setShowHelp]    = useState(false)
+  const [showShare, setShowShare]   = useState(false)
   const [status,    setStatus]      = useState('Iniciando...')
   const [chainState, setChainState] = useState(null)  // tablero provisorio durante una cadena de capturas sin confirmar
   const stateRef    = useRef(null)
@@ -422,6 +424,7 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
   const amIReady = !!gs?.[myReadyKey]
   const isRivalReady = !!gs?.[rivalReadyKey]
   const showWaitingRoom = !isAiMode && !!gs && !!myRole && !gs.turnStartedAt && !gs.winner
+  const isConnected = isRivalReady
 
   return html`
     <div class="flex flex-col items-center w-[100dvw] min-h-[100dvh] overflow-auto py-4 gap-3" style="background:${theme.canvas}">
@@ -435,6 +438,23 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
 
       <!-- HUD superior -->
       <div class="flex gap-2 flex-wrap justify-center px-2">
+        ${!isAiMode && html`
+          <div
+            class="rounded-lg px-3 py-2 text-sm text-center min-w-[80px]"
+            style="background:${theme.surface}"
+            title=${isConnected ? 'Conectado con el rival' : 'Conectando con el rival...'}
+          >
+            <div class="text-xs mb-0.5" style="color:${theme.slate}">Rival</div>
+            <div class="flex items-center justify-center gap-1.5 font-semibold" style="color:${isConnected ? theme.success : theme.predator}">
+              <span
+                class="rounded-full ${isConnected ? '' : 'animate-pulse'}"
+                style="width:9px;height:9px;background:${isConnected ? theme.success : theme.predator}"
+              ></span>
+              ${isConnected ? 'Conectado' : 'Conectando'}
+            </div>
+          </div>
+        `}
+
         <div class="rounded-lg px-3 py-2 text-sm text-center min-w-[80px]" style="background:${theme.surface}">
           <div class="text-xs mb-0.5" style="color:${theme.slate}">Jugador</div>
           <div class="flex items-center justify-center gap-1 font-semibold" style="color:${turnColor}">
@@ -467,6 +487,15 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
           </div>
         </div>
 
+        ${!isAiMode && roomConfig.mode === 'create' && html`
+          <button
+            class="rounded-lg px-3 py-2 text-sm font-semibold min-w-[40px]"
+            style="background:${theme.surface};color:${theme.ink};border:1px solid ${theme.hairline}"
+            onClick=${() => setShowShare(true)}
+            aria-label="Compartir sala"
+          ><i class="ph-bold ph-share-network"></i></button>
+        `}
+
         <button
           class="rounded-lg px-3 py-2 text-sm font-semibold min-w-[40px]"
           style="background:${theme.surface};color:${theme.ink};border:1px solid ${theme.hairline}"
@@ -492,30 +521,53 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
 
       <!-- Mensaje de estado de red -->
       ${!!status && html`
-        <div class="text-sm" style="color:${theme.muted}">${status}</div>
+        <div class="flex items-center gap-1.5 text-sm" style="color:${theme.muted}">
+          <span class="rounded-full animate-pulse" style="width:8px;height:8px;background:${theme.predator}"></span>
+          ${status}
+        </div>
       `}
 
-      <!-- Sala de espera: ambos deben confirmar antes de arrancar el reloj -->
+      <!-- Sala de espera: ambos deben confirmar antes de arrancar el reloj.
+           Mientras el rival no esté listo, el host ve el código/QR para
+           compartir (o resolver a mano si algo falló) — antes esto vivía en
+           un modal aparte gated por "status", que se limpiaba casi al
+           instante (apenas el propio host terminaba de crear su sala, sin
+           relación real con que el rival se haya conectado) y por eso
+           desaparecía enseguida. isRivalReady sí es una señal real: no puede
+           ponerse en true sin que el rival ya esté conectado y haya
+           confirmado. -->
       ${showWaitingRoom && html`
-        <div class="fixed inset-0 flex items-center justify-center bg-black/80 z-50">
+        <div class="fixed inset-0 flex items-center justify-center bg-black/80 z-50 p-4">
           <div class="rounded-2xl p-8 text-center mx-4 max-w-xs" style="background:${theme.surface};border:1px solid ${theme.hairline};box-shadow:0 12px 24px -4px rgba(0,0,0,0.5)">
             <div class="text-2xl font-semibold mb-4" style="color:${theme.ink}">Sala lista</div>
+            ${roomConfig.mode === 'create' && !isRivalReady && html`
+              <div class="mb-6">
+                <${RoomShare} roomId=${roomConfig.roomId} />
+              </div>
+            `}
             <div class="flex flex-col gap-2 text-sm mb-6" style="color:${theme.slate}">
               <div class="flex items-center justify-between gap-4">
-                <span>Vos</span>
-                <span class="font-semibold" style="color:${amIReady ? theme.predator : theme.slate}">
+                <span>Tú</span>
+                <span class="flex items-center gap-1.5 font-semibold" style="color:${amIReady ? theme.success : theme.predator}">
+                  <span class="rounded-full ${amIReady ? '' : 'animate-pulse'}" style="width:8px;height:8px;background:${amIReady ? theme.success : theme.predator}"></span>
                   ${amIReady ? 'Listo' : 'Esperando...'}
                 </span>
               </div>
               <div class="flex items-center justify-between gap-4">
                 <span>Rival</span>
-                <span class="font-semibold" style="color:${isRivalReady ? theme.predator : theme.slate}">
+                <span class="flex items-center gap-1.5 font-semibold" style="color:${isRivalReady ? theme.success : theme.predator}">
+                  <span class="rounded-full ${isRivalReady ? '' : 'animate-pulse'}" style="width:8px;height:8px;background:${isRivalReady ? theme.success : theme.predator}"></span>
                   ${isRivalReady ? 'Listo' : 'Esperando...'}
                 </span>
               </div>
             </div>
             ${amIReady
-              ? html`<div class="text-sm" style="color:${theme.muted}">Esperando a que el rival confirme...</div>`
+              ? html`
+                <div class="flex items-center justify-center gap-1.5 text-sm" style="color:${theme.muted}">
+                  <span class="rounded-full animate-pulse" style="width:8px;height:8px;background:${theme.predator}"></span>
+                  Esperando a que el rival confirme...
+                </div>
+              `
               : html`
                 <button
                   class="w-full flex items-center justify-center gap-2 font-semibold py-2 px-8 rounded-full transition-colors"
@@ -556,6 +608,28 @@ export function Game({ roomConfig, myRole: myRoleProp, isAiSeries, seriesWin, ch
                 onClick=${() => { clearUrlParams(); window.location.reload() }}
               ><i class="ph-bold ph-house"></i>Volver al menú</button>
             </div>
+          </div>
+        </div>
+      `}
+
+      <!-- Modal para volver a compartir la sala -->
+      ${showShare && html`
+        <div
+          class="fixed inset-0 flex items-center justify-center bg-black/80 z-50 p-4"
+          onClick=${() => setShowShare(false)}
+        >
+          <div
+            class="rounded-2xl p-6 mx-4 max-w-xs w-full text-center"
+            style="background:${theme.surface};border:1px solid ${theme.hairline};box-shadow:0 12px 24px -4px rgba(0,0,0,0.5)"
+            onClick=${e => e.stopPropagation()}
+          >
+            <div class="text-lg font-semibold mb-4" style="color:${theme.ink}">Compartir sala</div>
+            <${RoomShare} roomId=${roomConfig.roomId} />
+            <button
+              class="flex items-center justify-center gap-2 font-semibold py-2 px-8 rounded-full transition-colors w-full mt-6"
+              style="background:${theme.surfaceSoft};color:${theme.ink};border:1px solid ${theme.hairline}"
+              onClick=${() => setShowShare(false)}
+            ><i class="ph-bold ph-x"></i>Cerrar</button>
           </div>
         </div>
       `}

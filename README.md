@@ -15,7 +15,10 @@ Colección de **juegos de mesa abstractos de caza asimétrica** (Tiger Hunt Game
 - **Oponente IA** — modo local contra la máquina cuando no hay rival.
 - **Renderer SVG** — el tablero se dibuja como un grafo (nodos + aristas), reutilizable para los 9 juegos.
 - **100 % client-side** — ideal para deploys estáticos (Cloudflare Pages / Netlify).
-- **PWA** — instalable y jugable offline una vez cargada.
+- **PWA** — instalable y jugable offline una vez cargada. El service worker (`app/sw.js`) precachea
+  tanto el código propio como las libs de CDN del importmap. En el hosting estático, configurar como
+  build command `bash app/scripts/stamp-sw-cache.sh` — reemplaza `CACHE_NAME` por el commit hash del
+  deploy, así cada deploy invalida sola la caché anterior (sin bundler, es todo el "build").
 
 ## 🎮 Los 9 juegos
 
@@ -219,3 +222,7 @@ done
 ## 📄 Licencia
 
 Por definir. Proyecto personal de preservación de juegos históricos.
+
+## 👤 Autor
+
+Creado por [bioodev](https://github.com/bioodev/).
