@@ -1,0 +1,9 @@
+{
+  "name": "asymmetry-games",
+  "private": true,
+  "type": "module",
+  "description": "Buildless: sin dependencias. package.json solo para correr los tests del motor con node:test.",
+  "scripts": {
+    "test": "node --test \"src/**/*.test.js\""
+  }
+}

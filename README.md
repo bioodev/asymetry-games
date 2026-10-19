@@ -162,11 +162,13 @@ objetivo con mejor UX (un solo código de sala, como ahora) y sin escribir un pr
 ## 🐾 Cómo se juega Komikan
 
 - **Bandos:** 🟠 1 Puma vs 🟣 12 Ovejas. Mueve primero el Puma.
-- **Movimiento:** una pieza se desplaza a un nodo adyacente vacío (por las aristas del tablero).
-- **Captura:** el Puma **salta** por encima de una oveja adyacente hasta la casilla vacía del otro lado (como damas). Se permiten saltos encadenados. Las ovejas **no capturan**.
+- **Movimiento:** una pieza se desplaza a un nodo adyacente vacío, **solo por las líneas dibujadas**.
+- **Captura:** el Puma **salta** por encima de una oveja adyacente hasta la casilla vacía del otro lado, siguiendo la **misma línea recta** (como damas). Se permiten saltos encadenados y no son obligatorios. Las ovejas **no capturan**.
 - **Victoria:**
   - 🟠 El Puma gana capturando **9 de las 12 ovejas** (quedan 3 o menos).
-  - 🟣 Las Ovejas ganan si **atrapan al Puma** (lo dejan sin movimientos ni capturas posibles).
+  - 🟣 Las Ovejas ganan si **atrapan al Puma** (le toca mover y no tiene movimientos ni capturas posibles).
+
+Guía ilustrada (ASCII) de los movimientos de cada rol, incluido el cuello triángulo↔cuadrado: [`docs/guia-de-usuario.md`](docs/guia-de-usuario.md).
 
 El tablero (38 nodos) combina un **trapecio invertido** arriba, un **abanico** que lo conecta con un **cuadrado 5×5 en espina de Fanorona** (una diagonal por celda, alternando). El Puma arranca en el nodo 33 (T2, fila justo arriba del abanico); las ovejas, en el bloque inferior.
 
@@ -194,17 +196,22 @@ app/src/
 
 ## 🧪 Tests
 
-Los tests usan `console.assert` y son módulos ES puros, así que corren con Node sin configuración:
+Tests del motor con el runner nativo de Node (`node:test` + `node:assert`, sin dependencias ni
+`node_modules`; el `package.json` de `app/` existe solo para el script):
 
 ```bash
 cd app
-for t in graph komikan komikan.win moves ai; do
-  node --input-type=module -e "import('./src/engine/$t.test.js')"
-done
+npm test          # = node --test "src/**/*.test.js"
 ```
+
+`src/engine/rules.test.js` audita las reglas: recorre **todos** los saltos posibles del tablero y
+exige que cada uno siga dos líneas dibujadas consecutivas y colineales, más casos explícitos del
+cuello triángulo↔cuadrado (saltos legales e ilegales), movimientos de las presas y condiciones de
+victoria.
 
 ## 📚 Documentación
 
+- [`docs/guia-de-usuario.md`](docs/guia-de-usuario.md) — reglas y movimientos permitidos de cada rol, con diagramas ASCII.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitectura completa (diagramas Mermaid + ASCII), modelo de estado Yjs, y análisis de privacidad/seguridad.
 - [`docs/Marco-Teórico-…`](docs/) — investigación y contexto de los juegos de caza asimétrica.
 - [`docs/Reglas-…-Formato-Algorítmico.yaml`](docs/) — especificación formal de las reglas de los 9 juegos.

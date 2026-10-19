@@ -2,8 +2,8 @@
 // Tablero Komikan — topología exacta del diseño (38 nodos, 79 aristas):
 //
 //   T1  ●──●──●──●──●        y=0  26-30   base ancha (arriba)
-//   T2  ●──●──●──●──●        y=1  31-35
-//          ●──●──●            y=2  36-38   ← 🟠 puma en 37
+//   T2  ●──●──●──●──●        y=1  31-35   ← 🟠 puma arranca en 33
+//          ●──●──●            y=2  36-38   (cuello: 36 y 38 solo bajan a 23)
 //            ╲│╱              abanico: 36,37,38 → 23 (centro de B1)
 //   B1  ●──●──●──●──●        y=3  21-25
 //       │╲│╱│╲│╱│            espina Fanorona (1 diagonal por celda, alterna)

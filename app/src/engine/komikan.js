@@ -67,12 +67,15 @@ export function checkWinner(state, graph) {
   const pumaPos = Object.keys(state.board).find(k => state.board[k] === 'puma')
   if (!pumaPos) return null
 
+  const sheepCount = Object.values(state.board).filter(p => p === 'sheep').length
+  if (sheepCount <= 3) return 'predator'  // puma gana al capturar al menos 9 de 12
+
+  // El puma está atrapado solo si no puede mover *en su turno*: si se metió él
+  // mismo en un rincón, las ovejas todavía deben mover y pueden liberarlo.
+  if (state.currentPlayer !== 'predator') return null
   const moves = getValidMoves(pumaPos, state, graph)
   const captures = getValidCaptures(pumaPos, state, graph)
   if (moves.length === 0 && captures.length === 0) return 'prey'
-
-  const sheepCount = Object.values(state.board).filter(p => p === 'sheep').length
-  if (sheepCount <= 3) return 'predator'  // puma gana al capturar al menos 9 de 12
 
   return null
 }

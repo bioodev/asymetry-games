@@ -43,9 +43,16 @@ export function getLandingPoint(from, over, graph) {
   const targetY = overNode.y + dy
 
   // Buscar nodo en esa posición
-  return Object.values(graph.nodes).find(
+  const landing = Object.values(graph.nodes).find(
     n => Math.abs(n.x - targetX) < 0.01 && Math.abs(n.y - targetY) < 0.01
   )?.id ?? null
+
+  // La línea tiene que continuar: `over`→`landing` debe ser una arista del
+  // tablero. Sin esto, en el cuello triángulo↔cuadrado el puma saltaba en
+  // vertical 17→22→36 / 32→36→22 (y simétricos por 24/38): 36 queda "encima"
+  // de 22 en coordenadas, pero solo conecta con 23 por el abanico.
+  if (!landing || !overNode.neighbors.includes(landing)) return null
+  return landing
 }
 
 // Obtiene todos los saltos encadenados posibles (multi-leap) desde una posición
