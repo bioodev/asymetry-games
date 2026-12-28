@@ -1,0 +1,65 @@
+trama 1
+id: komikan-arquitectura
+tipo: arquitectura
+titulo: Komikan
+subtitulo: Todo corre en el navegador; las jugadas viajan directo entre jugadores
+fuente: README de asymetry-games
+icono: map-legend
+autor: bioodev
+fecha: dic 2026
+
+insignia: JavaScript sin compilación | application-brackets-outline
+insignia: sin servidor propio | package-variant-closed
+insignia: licencia MIT | license
+
+zona quien : QUIÉN JUEGA
+  icono: account-group
+  color: 1
+zona app : NAVEGADOR · la aplicación
+  icono: monitor
+  color: 2
+  borde: punteado
+zona fuera : FUERA DEL NAVEGADOR
+  icono: api
+  color: 3
+
+nodo persona [quien] Persona
+  detalle: toca o usa el teclado
+  icono: account
+nodo ui [app] Interfaz
+  detalle: Preact · tablero SVG
+  icono: monitor
+nodo motor [app] Motor de reglas
+  detalle: movimientos e IA
+  icono: tools
+  columna: 2
+nodo sync [app] Sala
+  detalle: Yjs · Trystero
+  icono: database
+  columna: 2
+nodo redes [fuera] Redes públicas
+  detalle: Nostr · BitTorrent · MQTT
+  icono: api
+nodo rival [fuera] Rival
+  detalle: otro navegador
+  icono: account
+
+persona -> ui : 1
+  ruta: 1
+ui -> motor
+  ruta: 1
+ui -> sync : 2
+  ruta: 2
+sync -> redes : 3
+  ruta: 3
+sync -> rival
+  ruta: 2
+
+leyenda: 1 | partida local
+leyenda: 2 | jugadas, directo entre navegadores
+leyenda: 3 | solo para encontrarse
+cifra: 1 | puma | chart-box-outline
+cifra: 12 | perros | account-group
+limite: Sin árbitro: se confía en el rival | account
+limite: El rival ve tu dirección IP | lock-open-outline
+limite: Algunas redes bloquean la conexión | alert-circle-outline

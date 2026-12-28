@@ -4,6 +4,8 @@ Colección de juegos de mesa abstractos de **caza asimétrica** (los llamados *T
 
 **Demo:** https://asymetrygames.netlify.app
 
+![Arquitectura de Komikan: interfaz, motor de reglas y sala en el navegador; redes públicas solo para encontrarse](docs/img/arquitectura.png)
+
 Hoy está implementado un juego, **Komikan** (de origen mapuche/inca): 1 puma contra 12 perros. Es el único juego implementado.
 
 ## Qué es

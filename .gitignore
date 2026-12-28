@@ -2,6 +2,10 @@ app/node_modules
 # docs/ es privado (investigación, planes); solo se publica la guía de usuario
 docs/*
 !docs/guia-de-usuario.md
+!docs/arquitectura.trama
+!docs/img/
+docs/img/*
+!docs/img/arquitectura.png
 .claude
 
 # Credenciales: nunca se versionan
