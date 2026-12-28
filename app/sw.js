@@ -28,6 +28,7 @@ const APP_SHELL = [
   '/src/sync/transports/shared.js',
   '/src/sync/transports/trystero.js',
   '/src/sync/transports/webrtc.js',
+  '/src/ui/About.js',
   '/src/ui/App.js',
   '/src/ui/Game.js',
   '/src/ui/Lobby.js',

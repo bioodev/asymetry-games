@@ -1,5 +1,6 @@
 // app/src/ui/Lobby.js
 import { html } from 'htm/preact'
+import { About } from './About.js'
 import { useState, useEffect } from 'preact/hooks'
 import { generateRoomId, getRoomIdFromUrl, getModeFromUrl, setRoomUrlParam, setAiModeUrlParam, clearUrlParams } from '../sync/room.js'
 import { DEFAULT_TRANSPORT, TRYSTERO_STRATEGY, TRYSTERO_STRATEGIES } from '../sync/config.js'
@@ -217,6 +218,8 @@ export function Lobby({ onStart }) {
           ><i class="ph-bold ph-robot text-lg"></i>Jugar vs IA</button>
         </div>
       `}
+
+      ${!mode && html`<${About} />`}
 
       ${mode === 'ai' && html`
         <div class="flex flex-col items-center gap-4 w-full max-w-xs">
