@@ -16,7 +16,7 @@
   />
 
   <!-- Phosphor Icons (web font, sin build): clases "ph-bold ph-<icono>" -->
-  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.2/src/bold/style.css" />
 
   <!-- Fondo/tipografía fijados en CSS plano (no como clase UnoCSS): el runtime de
        UnoCSS recién aplica clases después de parsear el DOM, así que si el fondo
@@ -50,8 +50,8 @@
   <!-- UnoCSS CDN (versión pinneada + SRI) -->
   <script
     defer
-    src="https://cdn.jsdelivr.net/npm/@unocss/runtime@66.7.4/uno.global.js"
-    integrity="sha384-jibH6ncYyUmMxSYe3gIjUnzmwxR2VBuJ7KI2Wyb9gjlQTaCBxPnH3rmKfATuVur7"
+    src="https://cdn.jsdelivr.net/npm/@unocss/runtime@66.15.0/uno.global.js"
+    integrity="sha384-eRmP4wstTM0dJ6k/Cy0eS0Oo3bNUVZ/RtUCFC6+hp6rVO2pRh3dVWwIDeyK2wUD/"
     crossorigin="anonymous"
   ></script>
 
@@ -59,17 +59,17 @@
   <script type="importmap">
   {
     "imports": {
-      "preact": "https://esm.sh/preact@10",
-      "preact/hooks": "https://esm.sh/preact@10/hooks",
-      "preact/jsx-runtime": "https://esm.sh/preact@10/jsx-runtime",
-      "htm/preact": "https://esm.sh/htm@3/preact",
-      "yjs": "https://esm.sh/yjs@13",
-      "y-webrtc": "https://esm.sh/y-webrtc@10",
-      "qrcode-generator": "https://esm.sh/qrcode-generator@1.4.4",
-      "canvas-confetti": "https://esm.sh/canvas-confetti@1.9.3",
-      "trystero/torrent": "https://esm.sh/trystero@0.21/torrent",
-      "trystero/nostr": "https://esm.sh/trystero@0.21/nostr",
-      "trystero/mqtt": "https://esm.sh/trystero@0.21/mqtt"
+      "preact": "https://esm.sh/preact@11.3.0",
+      "preact/hooks": "https://esm.sh/preact@11.3.0/hooks",
+      "preact/jsx-runtime": "https://esm.sh/preact@11.3.0/jsx-runtime",
+      "htm/preact": "https://esm.sh/htm@3.1.1/preact?deps=preact@11.3.0",
+      "yjs": "https://esm.sh/yjs@13.6.33",
+      "y-webrtc": "https://esm.sh/y-webrtc@10.3.0?deps=yjs@13.6.33",
+      "qrcode-generator": "https://esm.sh/qrcode-generator@2.0.4",
+      "canvas-confetti": "https://esm.sh/canvas-confetti@1.9.4",
+      "trystero/torrent": "https://esm.sh/trystero@0.21.8/torrent",
+      "trystero/nostr": "https://esm.sh/trystero@0.21.8/nostr",
+      "trystero/mqtt": "https://esm.sh/trystero@0.21.8/mqtt"
     }
   }
   </script>

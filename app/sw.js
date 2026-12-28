@@ -39,19 +39,19 @@ const APP_SHELL = [
 // Debe coincidir con las URLs del <script type="importmap"> y los <link>/
 // <script> de CDN en index.html.
 const CDN_URLS = [
-  'https://esm.sh/preact@10',
-  'https://esm.sh/preact@10/hooks',
-  'https://esm.sh/preact@10/jsx-runtime',
-  'https://esm.sh/htm@3/preact',
-  'https://esm.sh/yjs@13',
-  'https://esm.sh/y-webrtc@10',
-  'https://esm.sh/qrcode-generator@1.4.4',
-  'https://esm.sh/canvas-confetti@1.9.3',
-  'https://esm.sh/trystero@0.21/torrent',
-  'https://esm.sh/trystero@0.21/nostr',
-  'https://esm.sh/trystero@0.21/mqtt',
-  'https://cdn.jsdelivr.net/npm/@unocss/runtime@66.7.4/uno.global.js',
-  'https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css',
+  'https://esm.sh/preact@11.3.0',
+  'https://esm.sh/preact@11.3.0/hooks',
+  'https://esm.sh/preact@11.3.0/jsx-runtime',
+  'https://esm.sh/htm@3.1.1/preact?deps=preact@11.3.0',
+  'https://esm.sh/yjs@13.6.33',
+  'https://esm.sh/y-webrtc@10.3.0?deps=yjs@13.6.33',
+  'https://esm.sh/qrcode-generator@2.0.4',
+  'https://esm.sh/canvas-confetti@1.9.4',
+  'https://esm.sh/trystero@0.21.8/torrent',
+  'https://esm.sh/trystero@0.21.8/nostr',
+  'https://esm.sh/trystero@0.21.8/mqtt',
+  'https://cdn.jsdelivr.net/npm/@unocss/runtime@66.15.0/uno.global.js',
+  'https://unpkg.com/@phosphor-icons/web@2.1.2/src/bold/style.css',
   'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap',
 ]
 
