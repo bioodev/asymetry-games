@@ -31,19 +31,19 @@ async function attachTrysteroSync(roomId, doc, strategy = TRYSTERO_STRATEGY, pas
   const { joinRoom: trysteroJoinRoom } = await import(`trystero/${strategy}`)
   const config = password ? { appId: APP_ID, password } : { appId: APP_ID }
   const trysteroRoom = trysteroJoinRoom(config, roomId)
-  const [sendUpdate, onUpdate] = trysteroRoom.makeAction('y-update')
+  const updates = trysteroRoom.makeAction('y-update')
 
   doc.on('update', (update, origin) => {
     if (origin === 'remote') return
-    sendUpdate(update)
+    updates.send(update)
   })
 
-  onUpdate(update => Y.applyUpdate(doc, update, 'remote'))
+  updates.onMessage(update => Y.applyUpdate(doc, update, 'remote'))
 
   // Al conectar un peer nuevo, le mandamos el estado completo actual —
   // reemplaza al "sync step" que hace y-webrtc/y-protocols por nosotros.
-  trysteroRoom.onPeerJoin(() => {
-    sendUpdate(Y.encodeStateAsUpdate(doc))
+  trysteroRoom.onPeerJoin(({ peerId }) => {
+    updates.send(Y.encodeStateAsUpdate(doc), { target: peerId })
   })
 
   return {
