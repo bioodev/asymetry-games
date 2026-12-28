@@ -6,6 +6,8 @@ docs/*
 !docs/img/
 docs/img/*
 !docs/img/arquitectura.png
+!docs/img/partida.gif
+!docs/img/capturas.png
 .claude
 
 # Credenciales: nunca se versionan
