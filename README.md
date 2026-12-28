@@ -2,24 +2,25 @@
 
 Colección de juegos de mesa abstractos de **caza asimétrica** (los llamados *Tiger Hunt Games*) de distintas culturas, hechos jugables en el navegador. Un bando juega al depredador (puma, tigre, jaguar…) y el otro a las presas. No hay azar y toda la información es pública: gana quien planifica mejor.
 
-Hoy está implementado un juego, **Komikan** (de origen mapuche/inca): 1 puma contra 12 ovejas. Los otros ocho están documentados como planes.
+Hoy está implementado un juego, **Komikan** (de origen mapuche/inca): 1 puma contra 12 perros. Es el único juego implementado.
 
 ## Qué es
 
 - Una aplicación web **sin compilación**: HTML, JavaScript de módulos y Preact cargado desde un CDN. No hay bundler ni `node_modules` para jugar.
 - Motor de reglas en JavaScript puro, sin DOM, con pruebas automáticas.
 - Modo **local contra la IA** y modo **multijugador** entre dos navegadores, sin servidor propio de juego.
-- Instalable como PWA: tras la primera carga, la caché del service worker permite volver a jugar sin red (ver límites).
+- Tras la primera carga, la caché del service worker permite volver a abrirlo sin red (ver límites).
 
 ## Cómo jugar Komikan
 
-- **Bandos:** 🟠 1 Puma y 🟣 12 Ovejas. Mueve primero el Puma.
+- **Bandos:** 🟠 1 Puma y 🟣 12 Perros (en el código, `sheep`). Mueve primero el Puma.
 - **Movimiento:** una pieza avanza a un nodo vacío adyacente, **solo por las líneas dibujadas**. Que dos puntos estén alineados visualmente no basta.
-- **Captura:** el Puma salta sobre una oveja adyacente y aterriza en la casilla vacía del otro lado, siguiendo la misma línea recta. Se permiten saltos encadenados y no son obligatorios. Las ovejas no capturan.
+- **Captura:** el Puma salta sobre un perro adyacente y aterriza en la casilla vacía del otro lado, siguiendo la misma línea recta. Se permiten saltos encadenados y no son obligatorios. Los perros no capturan.
 - **Victoria:**
-  - El Puma gana si captura 9 de las 12 ovejas.
-  - Las Ovejas ganan si el Puma queda sin movimientos ni capturas en su turno.
-- **Tiempo por turno:** se elige en el lobby. Si se acaba el tiempo, el juego mueve al azar por el jugador.
+  - El Puma gana si captura 9 de los 12 perros.
+  - Los Perros ganan si el Puma queda sin movimientos ni capturas en su turno.
+- **Tiempo por turno:** se elige en el lobby. Si se acaba el tiempo, el juego hace una jugada automática por el jugador (la misma lógica de la IA).
+- **Campeón (contra la IA):** ganar dos partidas seguidas, una con cada bando.
 
 La guía completa, con diagramas de cada rol y del tablero, está en [`docs/guia-de-usuario.md`](docs/guia-de-usuario.md).
 
@@ -71,8 +72,8 @@ app/src/
 
 ## Límites
 
-- **Un solo juego jugable.** Komikan está completo; los otros ocho de la lista son planes sin código.
-- **La IA es sencilla.** Cuando juega las ovejas, elige al azar entre los movimientos válidos; cuando juega el puma, prefiere la secuencia de capturas más larga. No tiene niveles de dificultad ni busca jugadas a varios turnos.
+- **Un solo juego.** Komikan está completo; no hay otros juegos implementados.
+- **La IA es sencilla.** Cuando juega los perros, elige al azar entre los movimientos válidos; cuando juega el puma, prefiere la secuencia de capturas más larga. No tiene niveles de dificultad ni busca jugadas a varios turnos.
 - **Multijugador sin servidor propio.** La conexión inicial usa redes públicas de terceros (relays Nostr, trackers BitTorrent o brokers MQTT, según la estrategia elegida en el lobby) solo para el intercambio de señalización. Si esas redes caen o si alguno de los dos está detrás de un NAT o firewall restrictivo, la conexión puede no establecerse. Las jugadas viajan directamente entre navegadores.
 - **Sin persistencia.** No hay cuentas, historial, ranking ni guardado de partidas en ningún servidor.
 - **Dependencias externas por CDN.** Preact, Yjs, Trystero, UnoCSS, Phosphor Icons, la tipografía de Google Fonts y otras librerías se cargan desde esm.sh, unpkg, jsDelivr y Google Fonts. La primera visita necesita internet; después el service worker sirve la caché, pero una actualización del CDN o una caché vacía sí requieren red.
@@ -80,6 +81,30 @@ app/src/
 - **Pruebas parciales.** Solo se prueba el motor de reglas; la interfaz y la sincronización no tienen pruebas automáticas.
 - **Mensajes de voz no implementados.** Están diseñados en la documentación interna, pero no existen en el código.
 - **Interfaz en español.** No hay traducciones.
+
+## Seguridad y privacidad
+
+No hay cuentas, servidor propio ni datos guardados fuera del navegador. Conviene saber:
+
+- **Tu rival ve tu dirección IP**, porque la conexión es directa entre los dos navegadores. Las redes públicas que sirven para encontrarse también la ven.
+- **Juega con gente de confianza.** No hay árbitro: el juego no verifica las jugadas que llegan del rival, así que alguien que modifique su copia puede hacer trampa o romper la partida.
+- **El código de sala es la llave.** Quien lo tenga puede entrar; el control de asientos ocurre en el navegador y no resiste a un cliente modificado.
+- **Librerías desde CDN.** Las versiones están fijas, pero solo UnoCSS se verifica con `integrity` (SRI). No hay Content Security Policy.
+
+## Versiones de las librerías
+
+| Librería | Versión |
+|---|---|
+| Preact | 11.3.0 |
+| htm | 3.1.1 |
+| Yjs / y-webrtc | 13.6.33 / 10.3.0 |
+| Trystero (`@trystero-p2p/*`) | 0.27.0 |
+| qrcode-generator | 2.0.4 |
+| canvas-confetti | 1.9.4 |
+| UnoCSS runtime | 66.15.0 |
+| Phosphor Icons | 2.1.2 |
+
+Se cambian en `app/index.html` y en `app/sw.js`, que deben coincidir. Los dos jugadores necesitan la misma versión de la aplicación.
 
 ## Licencia
 

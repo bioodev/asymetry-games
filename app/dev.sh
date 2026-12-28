@@ -10,9 +10,9 @@ CLOUDFLARED_LOG="$(mktemp -t cloudflared-komikan.XXXXXX.log)"
 
 # No se levanta signaling propio: por decisión del proyecto no se mantiene
 # ningún servidor para esta app. El transporte por defecto es Trystero (usa
-# trackers públicos de BitTorrent, sin servidor propio); y-webrtc queda como
+# relays públicos de Nostr, sin servidor propio); y-webrtc queda como
 # prueba de concepto deshabilitada en la UI, apuntando solo al servidor
-# público wss://y-webrtc-eu.fly.dev (ver README § "Signaling de WebRTC").
+# público wss://y-webrtc-eu.fly.dev.
 cleanup() {
   [ -n "$CLOUDFLARED_PID" ] && kill "$CLOUDFLARED_PID" 2>/dev/null
   [ -n "$WATCH_PID" ]       && kill "$WATCH_PID" 2>/dev/null

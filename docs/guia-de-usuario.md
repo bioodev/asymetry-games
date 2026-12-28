@@ -10,7 +10,7 @@ Komikan es un juego de caza de origen mapuche/inca. Juegan dos bandos con fuerza
 > En el código y en la documentación técnica las presas se llaman `sheep` / "ovejas". Son las mismas piezas.
 
 Mueve primero el puma. Después se alternan los turnos y en cada turno se mueve **una sola pieza**.
-El turno no se puede pasar: si se acaba el tiempo, el juego hace una jugada al azar por vos.
+El turno no se puede pasar: si se acaba el tiempo, el juego hace una jugada automática por ti.
 
 ---
 
@@ -110,7 +110,7 @@ Para que el salto sea válido se tienen que cumplir **las tres** condiciones:
 
 Después de capturar, si desde el punto donde cayó hay **otra** captura posible, el puma puede seguir
 saltando en el mismo turno, y cambiar de dirección entre un salto y otro. El tablero marca los
-siguientes destinos posibles. Para terminar la cadena antes, tocá cualquier otro punto (o `Esc`).
+siguientes destinos posibles. Para terminar la cadena antes, toca cualquier otro punto (o `Esc`).
 
 ```
    🟠 ── 🟣 ── · ── 🟣 ── ·         →   ·  ── · ── · ── · ── 🟠

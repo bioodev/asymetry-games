@@ -3,3 +3,13 @@ app/node_modules
 docs/*
 !docs/guia-de-usuario.md
 .claude
+
+# Credenciales: nunca se versionan
+.env*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+playwright/.auth/
+.playwright-mcp/

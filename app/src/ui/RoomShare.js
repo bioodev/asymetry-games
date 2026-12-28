@@ -32,12 +32,12 @@ export function RoomShare({ roomId }) {
 
   function shareWhatsApp() {
     const text = encodeURIComponent(`${SHARE_TEXT} ${url}`)
-    window.open(`https://wa.me/?text=${text}`, '_blank')
+    window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer')
   }
 
   function shareTelegram() {
     const text = encodeURIComponent(SHARE_TEXT)
-    window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${text}`, '_blank')
+    window.open(`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${text}`, '_blank', 'noopener,noreferrer')
   }
 
   // Instagram (y cualquier otra app) no tiene una URL de "compartir" pública;

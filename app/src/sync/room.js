@@ -58,7 +58,9 @@ export function generateRoomId(transport = DEFAULT_TRANSPORT, strategy = TRYSTER
 // defecto sin password.
 export function parseRoomCode(roomCode) {
   const [, suffix, password] = roomCode?.split('-') ?? []
-  const config = CONFIG_BY_SUFFIX[suffix] ?? `${DEFAULT_TRANSPORT}:${TRYSTERO_STRATEGY}`
+  // Object.hasOwn: el código viene de la URL, y un sufijo como "constructor"
+  // no debe resolverse contra las propiedades heredadas del objeto.
+  const config = Object.hasOwn(CONFIG_BY_SUFFIX, suffix ?? '') ? CONFIG_BY_SUFFIX[suffix] : `${DEFAULT_TRANSPORT}:${TRYSTERO_STRATEGY}`
   const [transport, strategy] = config.split(':')
   return { transport, strategy: strategy || undefined, password: transport === 'trystero' ? (password || undefined) : undefined }
 }

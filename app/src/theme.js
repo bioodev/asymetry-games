@@ -1,5 +1,5 @@
 // app/src/theme.js
-// Tokens de docs/design-komikan.md — fuente única de verdad de color/tipografía.
+// Fuente única de verdad de color y tipografía.
 export const theme = {
   canvas: '#0a0a0b',
   surface: '#161616',
