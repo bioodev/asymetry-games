@@ -124,4 +124,4 @@ Código bajo la [licencia MIT](LICENSE).
 
 ## Autoría
 
-Creado por **Enrique Fernández Mora** ([bioodev](https://github.com/bioodev)).
+Creado por **Enrique Fernández Mora** ([bioodev](https://github.com/bioodev)), construido con agentes de IA.
