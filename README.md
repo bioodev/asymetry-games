@@ -70,6 +70,16 @@ app/src/
 └── ui/         # componentes Preact: lobby, partida, temporizador
 ```
 
+## Despliegue
+
+Es un sitio estático: se publica la carpeta `app/` en cualquier hosting con HTTPS (Netlify, Cloudflare Pages). El comando de build es opcional y solo sirve para renovar la caché del service worker en cada despliegue:
+
+```bash
+bash scripts/stamp-sw-cache.sh   # se ejecuta dentro de app/
+```
+
+Sin él, el código propio se sigue actualizando cuando hay red, pero las cachés antiguas no se borran. Aún no hay una demo publicada.
+
 ## Límites
 
 - **Un solo juego.** Komikan está completo; no hay otros juegos implementados.
