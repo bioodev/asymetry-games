@@ -2,6 +2,8 @@
 
 Colección de juegos de mesa abstractos de **caza asimétrica** (los llamados *Tiger Hunt Games*) de distintas culturas, hechos jugables en el navegador. Un bando juega al depredador (puma, tigre, jaguar…) y el otro a las presas. No hay azar y toda la información es pública: gana quien planifica mejor.
 
+**Demo:** https://asymetrygames.netlify.app
+
 Hoy está implementado un juego, **Komikan** (de origen mapuche/inca): 1 puma contra 12 perros. Es el único juego implementado.
 
 ## Qué es
@@ -78,7 +80,7 @@ Es un sitio estático: se publica la carpeta `app/` en cualquier hosting con HTT
 bash scripts/stamp-sw-cache.sh   # se ejecuta dentro de app/
 ```
 
-Sin él, el código propio se sigue actualizando cuando hay red, pero las cachés antiguas no se borran. Aún no hay una demo publicada.
+Sin él, el código propio se sigue actualizando cuando hay red, pero las cachés antiguas no se borran. La [demo](https://asymetrygames.netlify.app) se vuelve a desplegar sola con cada cambio en `main`.
 
 ## Límites
 
